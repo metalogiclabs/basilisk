@@ -67,7 +67,7 @@ labels = [visible(row) for row in cases]
 positions = list(cases)
 results = {}
 print('unique inputs',len(cases),collections.Counter(cases.values()))
-for arch,cmd in [('x86',[])]:
+for arch,cmd in [('x86',[]),('arm',['qemu-aarch64']),('rv',['qemu-riscv64'])]:
     for name in ['stock','first','two','revised']:
         out=subprocess.check_output(cmd+['./'+arch+'-'+name],input=data,text=True)
         vals=list(map(float,out.splitlines()))
@@ -82,5 +82,7 @@ for arch,cmd in [('x86',[])]:
             ref=reference(positions[i])
             assert (ref>0)==labels[i]
             print(positions[i],stock[i],vals[i],ref)
+        if name == 'revised':
+            assert not new
         results[arch+name]=vals
 Path('audit.json').write_text(json.dumps(dict(inputs=positions,labels=labels,values=results)))
