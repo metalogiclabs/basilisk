@@ -1,0 +1,37 @@
+name: Native eclipse
+on:
+  push:
+    branches: [ci/eclipse-disk-audit]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  messages:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          python3 -m pip install mpmath
+          sudo apt-get update -qq
+          sudo apt-get install -y libeigen3-dev g++-aarch64-linux-gnu g++-riscv64-linux-gnu qemu-user
+          flags="-O3 -ffunction-sections -fdata-sections -I/usr/include/eigen3 -Isrc"
+          arch=src/architecture
+          for pair in x86:g arm:aarch64-linux-gnu-g rv:riscv64-linux-gnu-g; do
+            name=${pair%:*}
+            tool=${pair#*:}
+            mkdir "$name"
+            ${tool}cc $flags -c $arch/utilities/linearAlgebra.c -o "$name/linear.o"
+            for f in audit/messages.cpp $arch/_GeneralModuleFiles/sys_model.cpp $arch/utilities/{moduleIdGenerator/moduleIdGenerator,avsEigenSupport,bskLogging}.cpp; do
+              ${tool}++ $flags -std=c++17 -c "$f" -o "$name/$(basename "$f").o"
+            done
+          done
+          for version in stock revised; do
+            git restore src/simulation/environment/eclipse/eclipse.cpp
+            if [ "$version" != stock ]; then git apply "audit/$version.patch"; fi
+            for pair in x86:g arm:aarch64-linux-gnu-g rv:riscv64-linux-gnu-g; do
+              name=${pair%:*}
+              tool=${pair#*:}
+              ${tool}++ $flags -std=c++17 -static -Wl,--gc-sections "$name"/*.o src/simulation/environment/eclipse/eclipse.cpp -o "$name-$version"
+            done
+          done
+      - run: python3 -u audit/rotated.py

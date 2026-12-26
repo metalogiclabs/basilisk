@@ -1,7 +1,9 @@
 name: Native eclipse
 on:
+  workflow_dispatch:
   push:
     branches: [ci/eclipse-disk-audit]
+    paths: [audit/final.patch, audit/revised.patch]
 permissions:
   contents: read
 jobs:
