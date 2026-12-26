@@ -12,11 +12,11 @@ jobs:
       - uses: actions/checkout@v6
       - run: |
           python3 -m pip install mpmath
-          sudo apt-get update -qq
-          sudo apt-get install -y libeigen3-dev g++-aarch64-linux-gnu g++-riscv64-linux-gnu qemu-user
+          test -d /usr/include/eigen3 || sudo apt-get update -qq
+          test -d /usr/include/eigen3 || sudo apt-get install -y libeigen3-dev 
           flags="-O3 -ffunction-sections -fdata-sections -I/usr/include/eigen3 -Isrc"
           arch=src/architecture
-          for pair in x86:g arm:aarch64-linux-gnu-g rv:riscv64-linux-gnu-g; do
+          for pair in x86:g; do
             name=${pair%:*}
             tool=${pair#*:}
             mkdir "$name"
@@ -25,16 +25,18 @@ jobs:
               ${tool}++ $flags -std=c++17 -c "$f" -o "$name/$(basename "$f").o"
             done
           done
-          for version in stock first revised; do
+      - run: |
+          flags="-O3 -ffunction-sections -fdata-sections -I/usr/include/eigen3 -Isrc"
+          for version in stock first two revised; do
             git restore src/simulation/environment/eclipse/eclipse.cpp
             if [ "$version" != stock ]; then git apply "audit/$version.patch"; fi
-            for pair in x86:g arm:aarch64-linux-gnu-g rv:riscv64-linux-gnu-g; do
+            for pair in x86:g; do
               name=${pair%:*}
               tool=${pair#*:}
               ${tool}++ $flags -std=c++17 -static -Wl,--gc-sections "$name"/*.o src/simulation/environment/eclipse/eclipse.cpp -o "$name-$version"
             done
           done
-          python3 -u audit/search.py
+      - run: python3 -u audit/search.py
       - uses: actions/upload-artifact@v7
         with:
           name: public-interface

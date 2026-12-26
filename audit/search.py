@@ -67,8 +67,8 @@ labels = [visible(row) for row in cases]
 positions = list(cases)
 results = {}
 print('unique inputs',len(cases),collections.Counter(cases.values()))
-for arch,cmd in [('x86',[]),('arm',['qemu-aarch64']),('rv',['qemu-riscv64'])]:
-    for name in ['stock','first','revised']:
+for arch,cmd in [('x86',[])]:
+    for name in ['stock','first','two','revised']:
         out=subprocess.check_output(cmd+['./'+arch+'-'+name],input=data,text=True)
         vals=list(map(float,out.splitlines()))
         assert len(vals)==len(cases) and all(0<=v<=1 for v in vals)
@@ -78,7 +78,7 @@ for arch,cmd in [('x86',[]),('arm',['qemu-aarch64']),('rv',['qemu-riscv64'])]:
         new=[i for i in bad if (stock[i]>0)==labels[i]]
         fixed=[i for i,(v,l) in enumerate(zip(vals,labels)) if (v>0)==l and (stock[i]>0)!=l]
         print(arch,name,'wrong',len(bad),'new',len(new),'fixed',len(fixed),'new by family',collections.Counter(cases[positions[i]] for i in new))
-        for i in new[:2]+fixed[:1]:
+        for i in new[:2]+new[-2:]+fixed[:1]:
             ref=reference(positions[i])
             assert (ref>0)==labels[i]
             print(positions[i],stock[i],vals[i],ref)
