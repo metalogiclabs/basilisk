@@ -42,6 +42,7 @@ jobs:
           AXIS=1 python eclipse/search.py 0.9309738767315139 stock.npz
       - working-directory: b
         run: |
+          sed -i 's/a < b \&\& x < 0.0/b >= 2.0 * a \&\& x < 0.0/' ../eclipse/crescent.patch
           git apply --index ../eclipse/crescent.patch
           make -C docs snippets
           git diff --check
