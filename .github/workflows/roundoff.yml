@@ -1,8 +1,8 @@
-name: Native eclipse
+name: Eclipse bound
 on:
-  workflow_dispatch:
   push:
     branches: [ci/eclipse-roundoff]
+    paths-ignore: ["proof/**", ".github/workflows/proof.yml"]
 permissions:
   contents: read
 jobs:
