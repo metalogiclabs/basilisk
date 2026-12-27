@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
   push:
     branches: [ci/eclipse-roundoff]
-    paths: [audit/final.patch, audit/revised.patch]
 permissions:
   contents: read
 jobs:
