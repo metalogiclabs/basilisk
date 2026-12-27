@@ -125,6 +125,12 @@ jobs:
               ${tool}++ $flags -std=c++17 -static -Wl,--gc-sections "$name"/*.o src/simulation/environment/eclipse/eclipse.cpp -o "$name-$version"
             done
           done
+      - name: Verify the module audit tests the production patch
+        run: |
+          git diff -- src/simulation/environment/eclipse/eclipse.cpp > actual.diff
+          git restore src/simulation/environment/eclipse/eclipse.cpp
+          git apply audit/final.patch
+          git diff -- src/simulation/environment/eclipse/eclipse.cpp | cmp actual.diff -
       - run: python3 -u audit/search.py
       - run: python3 -u audit/rotated.py
       - uses: actions/checkout@v6
