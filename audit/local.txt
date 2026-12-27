@@ -1,0 +1,51 @@
+Local module replay on 5a0d0a7bbc144babfe1659d77fe781794458d2c2
+Production delta from audit/revised.patch, also in audit/final.patch
+GCC 14 Release -O3, native x86-64, static AArch64 and RV64 Linux under QEMU
+Lean and Mathlib 4.19.0
+Visibility is illumination > 0. Counts are per target, not independent samples.
+The trace prints the score even outside the partial branch. Resolved means
+A < B and score > 32 epsilon, not necessarily that the cap formula was used.
+The four columns measure the one-sided errors in Contact.lean in argument order.
+The 90-digit rotated subset is cumulative across targets.
+
+'chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'dark_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+unique inputs 29969 Counter({'near equal': 22338, 'internal': 3060, 'limb': 1794, 'external': 1794, 'interior': 982, 'seed': 1})
+x86 stock wrong 2746 new 0 fixed 0 new by family Counter()
+x86 first wrong 1664 new 92 fixed 1174 new by family Counter({'internal': 74, 'limb': 10, 'near equal': 7, 'seed': 1})
+x86 two wrong 2460 new 7 fixed 293 new by family Counter({'limb': 7})
+x86 revised wrong 2715 new 0 fixed 31 new by family Counter()
+arm stock wrong 2700 new 0 fixed 0 new by family Counter()
+arm first wrong 1629 new 96 fixed 1167 new by family Counter({'internal': 74, 'near equal': 12, 'limb': 10})
+arm two wrong 2414 new 7 fixed 293 new by family Counter({'limb': 7})
+arm revised wrong 2669 new 0 fixed 31 new by family Counter()
+rv stock wrong 2700 new 0 fixed 0 new by family Counter()
+rv first wrong 1629 new 93 fixed 1164 new by family Counter({'internal': 74, 'near equal': 12, 'limb': 7})
+rv two wrong 2409 new 7 fixed 298 new by family Counter({'limb': 7})
+rv revised wrong 2669 new 0 fixed 31 new by family Counter()
+x86 stock still wrong 669 repaired 0 new errors 0
+x86 revised still wrong 596 repaired 73 new errors 0
+sampled worst absolute error, stock and revised 3.1674662892555716e-13 3.1674662892555716e-13
+new examples []
+arm stock still wrong 657 repaired 0 new errors 0
+arm revised still wrong 584 repaired 73 new errors 0
+sampled worst absolute error, stock and revised 3.1674662892555716e-13 3.1674662892555716e-13
+new examples []
+rv stock still wrong 651 repaired 0 new errors 0
+rv revised still wrong 580 repaired 71 new errors 0
+sampled worst absolute error, stock and revised 3.4400260418010475e-13 3.4389158187764224e-13
+new examples []
+90-digit comparisons 1158
+x86 output parity 41969
+arm output parity 41969
+rv output parity 41969
+x86 computed, resolved [38992, 15501] one-sided maxima in epsilon [0.0075218159974743265, 0.9743371459144515, 1.203495682360805, 0.49932015646103955]
+arm computed, resolved [39000, 15519] one-sided maxima in epsilon [0.0075218159974743265, 0.9218140520490465, 1.1381563829789312, 0.49932015646103955]
+rv computed, resolved [38908, 15394] one-sided maxima in epsilon [0.008490063385742342, 0.857701052559209, 1.0768014439487505, 0.49932015646103955]
+oracle [1.0872710712733968e-16, 1.0915388923266006e-16, 1.0970093635722548e-16, 1.0872553224918136e-16]
+x86 stock [0.0, 2.220446049250313e-16, 2.220446049250313e-16, 0.0]
+x86 revised [1.0913872132537098e-16, 1.0938474660263486e-16, 1.1012392941953834e-16, 1.0889192455932662e-16]
+arm stock [0.0, 2.220446049250313e-16, 2.220446049250313e-16, 0.0]
+arm revised [1.0913872132537098e-16, 1.0938378894801987e-16, 1.1012392941953834e-16, 1.0889192455932662e-16]
+rv stock [0.0, 2.220446049250313e-16, 2.220446049250313e-16, 0.0]
+rv revised [1.0913872132537098e-16, 1.0938378894801987e-16, 1.1012392941953834e-16, 1.0889192455932662e-16]

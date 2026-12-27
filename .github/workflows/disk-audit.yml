@@ -37,6 +37,10 @@ jobs:
           python -c 'import Basilisk; print(Basilisk.__path__)'
           python -m pytest -q eclipse/test_crescent.py --junitxml=red.xml || test $? = 1
           python -c "from xml.etree import ElementTree as ET; f=ET.parse('red.xml').find('.//failure'); assert f is not None and 'assert ' in f.attrib['message']"
+          (cd b && git apply --include='*/test_eclipse.py' audit/final.patch)
+          python -m pytest -q b/src/simulation/environment/eclipse/_UnitTest/test_eclipse.py -k partial_eclipse_disk_overlap --junitxml=contact.xml || test $? = 1
+          python -c "from xml.etree import ElementTree as ET; tests=ET.parse('contact.xml').findall('.//testcase'); assert len(tests)==30 and all((t.find('failure') is not None)==('planet_position9' in t.attrib['name']) for t in tests) and len(ET.parse('contact.xml').findall('.//failure'))==3"
+          git -C b restore src/simulation/environment/eclipse/_UnitTest/test_eclipse.py
           for n in -3 -2 -1 0 1 4; do
             dv=$(python -c "print(0.9309738767333329 + ($n)*2**-40)")
             AXIS=1 python eclipse/search.py "$dv" "stock$n.npz"
@@ -71,6 +75,7 @@ jobs:
             *.npz
             geometry.jsonl
             red.xml
+            contact.xml
             compile.log
             trials.jsonl
   compare:
@@ -122,6 +127,13 @@ jobs:
           done
       - run: python3 -u audit/search.py
       - run: python3 -u audit/rotated.py
+      - uses: actions/checkout@v6
+        with:
+          repository: metalogiclabs/demos
+          ref: 189d278a692730be87e8bf0945afcd51250ed67c
+          path: demos
+      - run: PYTHONPATH=demos/eclipse python3 audit/witness.py
+      - run: bash audit/trace.sh
       - uses: actions/upload-artifact@v7
         with:
           name: public-interface
