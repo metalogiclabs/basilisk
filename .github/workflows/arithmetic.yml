@@ -1,0 +1,65 @@
+name: Independent eclipse arithmetic
+on:
+  push:
+    branches: [review/1777-contact-arithmetic]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 68fe0f9ea77d02338d500d94748f20dc36a5c671
+          fetch-depth: 3
+          persist-credentials: false
+      - run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            brew list eigen || brew install eigen
+            inc=$(brew --prefix eigen)/include/eigen3
+          else
+            test -d /usr/include/eigen3 || sudo apt-get install -y libeigen3-dev
+            inc=/usr/include/eigen3
+          fi
+          uname -m
+          c++ --version
+          for rev in HEAD^^ HEAD^ HEAD; do
+            git show "$rev:src/simulation/environment/eclipse/eclipse.cpp" > /tmp/src
+            {
+              echo '#include <Eigen/Dense>
+          #include <cmath>
+          #include <algorithm>
+          #include <iostream>
+          #include <iomanip>
+          #include <limits>'
+              grep '#define REQ_SUN ' src/architecture/utilities/astroConstants.h
+              sed -n '/^double safeAsin(/,/^}/p' src/architecture/utilities/linearAlgebra.c
+              sed -n '/^double circularSegmentFactor(/,/^}/p; /^double Eclipse::computePercentIllumination(/,/^}/p' /tmp/src | sed 's/Eclipse:://'
+              cat <<'CPP'
+          double f(double sx,double px,double y){
+            return computePercentIllumination(1e6,{sx,695e6,0.},{-px,-y,0.});
+          }
+          int main(int argc,char**){
+            int errors=0,n=0;
+            for(double sx:{140e9,145e9,149597870700.,151087489356.38785,155e9,160e9,162e9,165e9,170e9})
+              for(int j=1;j<=2000;++j){errors+=(f(sx,j*1e5,1e6)!=0);++n;}
+            std::cout<<errors<<" nonzero of "<<n<<std::endl<<std::setprecision(17);
+            double prev=0;
+            for(double y:{std::nextafter(1e6,0.),1e6,1000000.0000000100,1000000.0000000123,1000000.0000000125,1000000.0000000150,1000000.001}){
+              double v=f(155e9,1.4e6,y);
+              std::cout<<y<<" "<<v<<std::endl;
+              if(argc>1 && (!(v>=prev) || (y<=1e6 && v!=0)))return 1;
+              prev=v;
+            }
+            return argc>1 && (errors || n!=18000 || std::abs(prev/3.8301167607553485e-11-1)>.01);
+          }
+          CPP
+            } >/tmp/check.cpp
+            git rev-parse "$rev"
+            c++ -O3 -std=c++17 -I"$inc" /tmp/check.cpp -o /tmp/check
+            if [[ "$rev" == HEAD ]]; then /tmp/check fixed; else /tmp/check; fi
+          done
