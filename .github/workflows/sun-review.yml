@@ -1,0 +1,62 @@
+name: Sun guidance review replay
+on:
+  push:
+    branches: [review/1774-qualification]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      candidate: ${{ steps.replay.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: e23e6eb6e682bd502d437e1f097ebb13e623b66f
+          fetch-depth: 0
+      - id: replay
+        run: |
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git fetch https://github.com/AVSLab/basilisk.git develop:refs/remotes/up/develop review/1774-sun-safe-minimum:refs/remotes/up/review
+          git cherry-pick 095fcd4a3b f44dc74581 80fd00f15e cbde955b12
+          git diff --exit-code up/review
+          git rebase up/develop
+          git range-diff up/develop..up/review up/develop..HEAD
+          git diff --check up/develop HEAD
+          test "$(git rev-list --count up/develop..HEAD)" = 5
+          git log -5 --format='%H %an %s'
+          git push origin HEAD:refs/heads/review/1774-rebased
+          echo "candidate=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  test:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.prepare.outputs.candidate }}
+          path: b
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: metalogiclabs/demos
+          ref: 0212a9110cf775f6f2c2694b8cbaedffdaa6c392
+          sparse-checkout: sun
+          path: harness
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install bsk==2.13.0 bsk-sdk==2.13.0 pytest swig
+      - run: |
+          mv harness/sun .
+          cd sun
+          d=src/fswAlgorithms/attGuidance/sunSafePoint
+          source <(sed -n '/^cmake -S/,$p' sdk.sh)
+          PYTHONPATH=sdkbuild/pkg python -u closed_loop.py
